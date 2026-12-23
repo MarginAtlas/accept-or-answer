@@ -1,0 +1,39 @@
+name: Question
+description: Ask about the method, data, scripts or interpretation of a result.
+title: "[Question] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a software error or a numerical discrepancy, use the corresponding report form.
+
+        This question will be public. Leave out credentials, personal information and restricted data.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Method and calibration
+        - Data and preprocessing
+        - Running the code
+        - Interpreting results
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+      description: Give enough context for someone else to follow the question.
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Relevant section, table or file
+      placeholder: Appendix E, Table 20 or evaluate_appendix.py
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you checked so far?
+      description: Mention relevant documentation, examples or commands.

@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a crash, broken command or unexpected program behaviour.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the script runs but the scores differ from the paper, choose **Reproduction issue**.
+
+        This report will be public. Remove credentials, personal details and private paths. Use a synthetic example instead of restricted data.
+  - type: input
+    id: revision
+    attributes:
+      label: Repository version
+      description: "Run `git rev-parse --short HEAD` in a clone. For a ZIP, give the download date."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the smallest sequence of commands that triggers the problem.
+      placeholder: python evaluate.py
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed behaviour
+      description: Describe what happened and when.
+    validations:
+      required: true
+  - type: textarea
+    id: trace
+    attributes:
+      label: Relevant traceback or output
+      description: Paste only a short, redacted excerpt.
+      render: text
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your OS, Python and NumPy versions. For model runs, add the checkpoint, GPU, PyTorch and CUDA versions.

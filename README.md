@@ -13,6 +13,7 @@
   <a href="https://openreview.net/forum?id=pwW2Wdfbsl"><strong>ICLR 2027 · OpenReview</strong></a> &nbsp; · &nbsp;
   <a href="#getting-started">Quick start</a> &nbsp; · &nbsp;
   <a href="REPRODUCIBILITY.md">Reproduction guide</a> &nbsp; · &nbsp;
+  <a href="#contact">Contact</a> &nbsp; · &nbsp;
   <a href="#citation">Citation</a>
 </p>
 
@@ -66,6 +67,21 @@ To run a model on a new image, see the [single-query example](REPRODUCIBILITY.md
 | [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | Check calibration, alternative scoring, VCD and the scope of verification. |
 
 This release follows the revised preprint, including the corrected VCD noise schedule. The [version notes](REPRODUCIBILITY.md#version-notes) explain the differences from the reviewed manuscript. CPU replay uses archived scores. A complete fresh download and inference run across all settings remains unverified.
+
+## Contact
+
+**Code contact** · [m320125406@sues.edu.cn](mailto:m320125406@sues.edu.cn)<br>
+**Corresponding author** · Xihe Qiu
+
+For public feedback, [check existing issues](https://github.com/MarginAtlas/accept-or-answer/issues) or choose a form below.
+
+| Form | When to use it |
+|---|---|
+| [Bug report](https://github.com/MarginAtlas/accept-or-answer/issues/new?template=01-bug.yml) | A script crashes or behaves unexpectedly. |
+| [Reproduction issue](https://github.com/MarginAtlas/accept-or-answer/issues/new?template=02-reproduction.yml) | Your results differ from the paper. Include the table, setting and evaluation mode. |
+| [Question](https://github.com/MarginAtlas/accept-or-answer/issues/new?template=03-question.yml) | You have a question about the method, datasets or code. |
+
+For code questions that need a private reply, use the email above. Keep credentials, personal information and restricted images out of reports.
 
 ## Citation
 

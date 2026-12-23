@@ -1,0 +1,66 @@
+name: Reproduction issue
+description: Compare a result against a table in the paper or the archived scores.
+title: "[Reproduction] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The revised preprint uses the corrected VCD schedule. See the [table mapping](https://github.com/MarginAtlas/accept-or-answer/blob/main/REPRODUCIBILITY.md#version-notes) for differences from the reviewed manuscript.
+
+        This report will be public. Remove private information and use synthetic examples in place of restricted images or data.
+  - type: dropdown
+    id: paper
+    attributes:
+      label: Paper version
+      options:
+        - Revised preprint
+        - OpenReview manuscript
+        - Unsure or other version
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Table, setting and metric
+      placeholder: Table 2, GQA colour, confirmation, pooled accuracy
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Evaluation mode
+      options:
+        - CPU replay from the archived scores
+        - Fresh model inference
+        - Modified inputs or scoring
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Repository version
+      description: "Run `git rev-parse --short HEAD` in a clone. For a ZIP, give the download date."
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and settings
+      description: Include non-default flags, seed, grouping and scoring rules.
+      placeholder: python evaluate_appendix.py
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: Expected and observed results
+      description: Include both values and units. Give the row, column and sample count if available.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Give your OS, Python and NumPy versions. For fresh inference, include the model revision and hardware.
