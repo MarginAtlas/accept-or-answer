@@ -1,19 +1,7 @@
 # Contributing
 
-## Reproduce a result
+For a bug, reproduction report or question, [choose an issue form](https://github.com/MarginAtlas/accept-or-answer/issues/new/choose). Include the commit, command and environment. For numerical differences, give the Table 2 row, setting and expected and observed values.
 
-Start with the [CPU instructions](README.md#getting-started). When reporting a difference, include the table and setting, the command, your Python and NumPy versions, and the observed and expected numbers. Indicate whether you used archived scores or ran fresh inference. For fresh runs, include the model revision and hardware details.
+Before submitting a change, follow the [CPU quick start](README.md#reproduce-table-2) and describe any changes to the results. For fresh inference, include the model revision and hardware.
 
-## Check a change
-
-Run the offline test suite from the repository root.
-
-```bash
-python -m unittest -v
-```
-
-For changes to evaluation, include a small test that demonstrates the behaviour and say which table or analysis it affects. Keep alternative configurations separate from the archived paper scores. The [reproduction guide](REPRODUCIBILITY.md) explains split, scoring and baseline choices.
-
-## Keep restricted material local
-
-Use synthetic examples for reports where possible. Leave benchmark images, raw prompts, individual response logs, credentials, checkpoints and generated run directories out of contributions. Read [DATA.md](DATA.md) for the sources and usage terms.
+Use synthetic examples in public reports. Keep private paths, credentials, benchmark images, prompts, model weights and run outputs out of commits. See the [data sources and terms](aoa/data/README.md#sources).

@@ -1,6 +1,5 @@
 """One-prefill inference. The model sees the neutral question and image only."""
 
-import argparse
 import math
 from pathlib import Path
 
@@ -8,8 +7,7 @@ import torch
 from qwen_vl_utils import process_vision_info
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
-from evaluate import check
-from resources import MODELS
+from .resources import MODELS, check
 
 SUFFIX = "\nAnswer the question with a single word or short phrase only."
 
@@ -126,22 +124,3 @@ def decide(model, inputs, image, question, candidate, threshold, max_tokens=16):
         margin,
         False,
     )
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", choices=MODELS, default=next(iter(MODELS)))
-    parser.add_argument("--checkpoint")
-    parser.add_argument("--image", required=True)
-    parser.add_argument("--question", required=True)
-    parser.add_argument("--candidate", required=True)
-    parser.add_argument("--threshold", required=True, type=float)
-    a = parser.parse_args()
-    answer, margin, accepted = decide(
-        *load_model(a.model, a.checkpoint),
-        a.image,
-        a.question,
-        a.candidate,
-        a.threshold,
-    )
-    print({"answer": answer, "margin": margin, "accepted": accepted})

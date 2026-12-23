@@ -1,11 +1,11 @@
 name: Reproduction issue
-description: Compare a result against a table in the paper or the archived scores.
+description: Report a difference in the Table 2 results.
 title: "[Reproduction] "
 body:
   - type: markdown
     attributes:
       value: |
-        The revised preprint uses the corrected VCD schedule. See the [table mapping](https://github.com/MarginAtlas/accept-or-answer/blob/main/REPRODUCIBILITY.md#version-notes) for differences from the reviewed manuscript.
+        See the [Table 2 instructions](https://github.com/MarginAtlas/accept-or-answer#reproduce-table-2) and the [VCD schedule](https://github.com/MarginAtlas/accept-or-answer/blob/main/aoa/data/README.md#evaluation).
 
         This report will be public. Remove private information and use synthetic examples in place of restricted images or data.
   - type: dropdown
@@ -48,7 +48,7 @@ body:
     attributes:
       label: Command and settings
       description: Include non-default flags, seed, grouping and scoring rules.
-      placeholder: python evaluate_appendix.py
+      placeholder: python -m aoa.evaluate
       render: shell
     validations:
       required: true

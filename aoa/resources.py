@@ -1,4 +1,12 @@
-"""Immutable upstream snapshots for the seven benchmarks and three backbones."""
+"""Table 2 inputs and pinned revisions for seven benchmarks and three backbones."""
+
+import hashlib
+import json
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent / "data"
+SETTINGS = json.loads((DATA / "settings.json").read_text("utf8"))
+RUNS = Path("runs")
 
 MODELS = {
     "Qwen/Qwen3-VL-4B-Instruct": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
@@ -26,3 +34,13 @@ DATASETS = {
         "train",
     ),
 }
+
+
+def signature(rows):
+    raw = json.dumps(sorted(rows), separators=(",", ":"), ensure_ascii=True).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)

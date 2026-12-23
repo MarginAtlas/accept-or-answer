@@ -1,3 +1,2 @@
 * text=auto eol=lf
-/data/scores.csv -text
-/data/appendix/*.csv -text
+/aoa/data/scores.csv -text

@@ -20,7 +20,7 @@ body:
     attributes:
       label: Steps to reproduce
       description: List the smallest sequence of commands that triggers the problem.
-      placeholder: python evaluate.py
+      placeholder: python -m aoa.evaluate
       render: shell
     validations:
       required: true

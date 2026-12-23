@@ -1,8 +1,0 @@
--r requirements.txt
-torch==2.12.0
-torchvision==0.27.0
-transformers==5.8.1
-datasets==4.8.5
-Pillow==12.2.0
-qwen-vl-utils==0.0.14
-huggingface-hub==1.15.0

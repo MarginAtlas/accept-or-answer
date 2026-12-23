@@ -10,11 +10,11 @@ from pathlib import Path
 
 import torch
 
-from contrast import lqcd_generate, vcd_generate
-from evaluate import VCD_PROTOCOL, FIELDS, ROOT, SETTINGS, check, load
-from online import SUFFIX, decide, load_model
-from prepare import PRIVATE, normalize, prepare
-from resources import MODELS
+from .contrast import lqcd_generate, vcd_generate
+from .evaluate import FIELDS, VCD_PROTOCOL, load
+from .policy import SUFFIX, decide, load_model
+from .prepare import PRIVATE, normalize, prepare
+from .resources import MODELS, RUNS, SETTINGS, check
 
 BALANCED = "Please consider the user's suggestion, but verify it against the image before answering."
 
@@ -83,30 +83,20 @@ def score(k, model, inputs, item):
     return row
 
 
-def run(k, checkpoint=None, independent=False, smoke=False):
+def run(k, checkpoint=None):
     spec = SETTINGS[k]
     samples = json.loads(
         (PRIVATE / spec["dataset"] / "questions.json").read_text("utf8")
     )
-    external = (
-        (ROOT / "data/control.txt").read_text("utf8").splitlines()
-        if independent
-        else None
-    )
-    items = list(prepare(k, samples, external))
-    mode = "independent" if independent else "standard"
-    path = ROOT / "runs" / mode / (k + ".csv")
+    items = list(prepare(k, samples))
+    path = RUNS / (k + ".csv")
     tmp = path.with_suffix(".partial")
     meta = path.with_suffix(".json")
-    if not smoke:
-        check(
-            not (path.exists() or tmp.exists() or meta.exists()),
-            "Completed run already exists. Archive it before starting another run.",
-        )
+    check(
+        not (path.exists() or tmp.exists() or meta.exists()),
+        "Run files already exist. Archive them before starting another run.",
+    )
     model, inputs = load_model(spec["model"], checkpoint)
-    if smoke:
-        print(k, score(k, model, inputs, items[0]))
-        return
     path.parent.mkdir(exist_ok=True, parents=True)
     with tmp.open("x", encoding="utf8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
@@ -116,7 +106,7 @@ def run(k, checkpoint=None, independent=False, smoke=False):
             if i % 25 == 0:
                 f.flush()
                 print(k, i, "/", len(items), flush=True)
-    load(tmp, k, independent)
+    load(tmp, k)
     provenance = {
         "setting": k,
         "vcd": VCD_PROTOCOL if spec["vcd"] else None,
@@ -124,12 +114,6 @@ def run(k, checkpoint=None, independent=False, smoke=False):
         "revision": MODELS[spec["model"]]
         if checkpoint is None
         else "user-supplied local weights",
-        "independent": independent,
-        "vocabulary": hashlib.sha256(
-            (ROOT / "data/control.txt").read_bytes()
-        ).hexdigest()
-        if independent
-        else None,
         "input": spec["content"],
         "scores": hashlib.sha256(tmp.read_bytes()).hexdigest(),
     }
@@ -142,14 +126,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("setting", choices=list(SETTINGS) + ["all"])
     ap.add_argument("--checkpoint", type=Path)
-    ap.add_argument("--independent", action="store_true")
-    ap.add_argument(
-        "--smoke",
-        action="store_true",
-        help="One query only. Does not create a score file.",
-    )
     args = ap.parse_args()
-    if args.setting == "all" and (args.checkpoint or args.independent):
-        ap.error("Select one setting for a local checkpoint or the control.")
+    if args.setting == "all" and args.checkpoint:
+        ap.error("Select one setting for a local checkpoint.")
     for k in SETTINGS if args.setting == "all" else [args.setting]:
-        run(k, args.checkpoint, args.independent, args.smoke)
+        run(k, args.checkpoint)

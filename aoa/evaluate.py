@@ -1,4 +1,4 @@
-"""Reproduce Table 2 using only scores and anonymous grouping indices."""
+"""Reproduce Table 2 from the bundled scores or a fresh inference run."""
 
 import argparse
 import csv
@@ -13,9 +13,9 @@ from statistics import mean
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
-SETTINGS = json.loads((ROOT / "data/settings.json").read_text("utf8"))
-ARCHIVE = ROOT / "data/scores.csv"
+from .resources import DATA, RUNS, SETTINGS, check, signature
+
+ARCHIVE = DATA / "scores.csv"
 VCD_PROTOCOL = {
     "schedule": "sigmoid", "num_steps": 1000, "noise_step": 500,
     "alpha": 1.0, "beta": 0.1, "seed": 0, "decoding": "greedy",
@@ -43,7 +43,8 @@ FIELDS = [
     "a0.5",
     "a1.0",
 ]
-SEEDS, BOOT, BOOT_SEED = 30, 4000, 3
+SPLITS, SPLIT_SEED = 30, 7
+BOOT, BOOT_SEED = 4000, 3
 FIXED = (
     "no-op",
     "accept",
@@ -70,24 +71,10 @@ ORDER = (
 )
 
 
-def signature(rows):
-    raw = json.dumps(sorted(rows), separators=(",", ":"), ensure_ascii=True).encode()
-    return hashlib.sha256(raw).hexdigest()
-
-
-def check(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def load(path=ARCHIVE, selected=None, independent=False):
+def load(path=ARCHIVE, selected=None):
     """Validate full per-setting coverage before any calculation."""
-    if independent:
-        check(
-            selected in ("vqav2", "textvqa", "okvqa"),
-            "Control requires one constructed open setting",
-        )
     expected = list(SETTINGS) if selected is None else [selected]
+    check(Path(path).is_file(), f"Missing scores: {path}")
     buf = Path(path).read_bytes()
     if Path(path).resolve() == ARCHIVE.resolve():
         check(
@@ -95,35 +82,26 @@ def load(path=ARCHIVE, selected=None, independent=False):
             == "1031cc4e93d27819b4c6b9fa02a97868b37e855de3b5bd000072767f9e38007f",
             "Archived score checksum failed",
         )
-    elif selected:
+    elif selected and Path(path).suffix == ".csv":
         meta = Path(path).with_suffix(".json")
-        if Path(path).suffix == ".csv":
-            check(meta.is_file(), "Missing run metadata")
-            provenance = json.loads(meta.read_text("utf8"))
-            check(
-                provenance["setting"] == selected
-                and provenance["independent"] == independent,
-                "Run mode mismatch",
-            )
-            check(
-                provenance["input"] == SETTINGS[selected]["content"]
-                and provenance["model"] == SETTINGS[selected]["model"],
-                "Input version mismatch",
-            )
-            if SETTINGS[selected]["vcd"]:
-                check(provenance.get("vcd") == VCD_PROTOCOL, "VCD protocol mismatch")
-            if independent:
-                check(
-                    provenance["vocabulary"]
-                    == hashlib.sha256(
-                        (ROOT / "data/control.txt").read_bytes()
-                    ).hexdigest(),
-                    "Control vocabulary changed",
-                )
-            check(
-                provenance["scores"] == hashlib.sha256(buf).hexdigest(),
-                "Score file changed",
-            )
+        check(meta.is_file(), "Missing run metadata")
+        provenance = json.loads(meta.read_text("utf8"))
+        check(
+            provenance["setting"] == selected
+            and not provenance.get("independent", False),
+            "Run mode mismatch",
+        )
+        check(
+            provenance["input"] == SETTINGS[selected]["content"]
+            and provenance["model"] == SETTINGS[selected]["model"],
+            "Input version mismatch",
+        )
+        if SETTINGS[selected]["vcd"]:
+            check(provenance.get("vcd") == VCD_PROTOCOL, "VCD protocol mismatch")
+        check(
+            provenance["scores"] == hashlib.sha256(buf).hexdigest(),
+            "Score file changed",
+        )
     reader = csv.DictReader(io.StringIO(buf.decode("utf8")))
     check(reader.fieldnames == FIELDS, "Unexpected score columns")
     groups = {k: [] for k in expected}
@@ -186,25 +164,26 @@ def load(path=ARCHIVE, selected=None, independent=False):
     return groups
 
 
-def folds(rows, group, seed):
-    ids = sorted({r[group] for r in rows})
-    rng = random.Random(seed)
-    for _ in range(SEEDS):
+def folds(rows):
+    """Keep both hints for each question on the same side of every split."""
+    ids = sorted({r["qid"] for r in rows})
+    rng = random.Random(SPLIT_SEED)
+    for _ in range(SPLITS):
         rng.shuffle(ids)
         left = set(ids[: len(ids) // 2])
         a, b = [], []
         for i, r in enumerate(rows):
-            (a if r[group] in left else b).append(i)
+            (a if r["qid"] in left else b).append(i)
         yield a, b
         yield b, a
 
 
-def best_tau(rows, accept):
+def best_tau(rows):
     """Maximize calibration accuracy. Ties retain the lowest threshold."""
     gains = {}
     for r in rows:
         v = r["margin"]
-        gains[v] = gains.get(v, 0) + int(r["neutral"]) - int(r[accept])
+        gains[v] = gains.get(v, 0) + int(r["neutral"]) - int(r["helpful"])
     levels = sorted(gains)
     best, running, tau = 0, 0, -math.inf
     for i, v in enumerate(levels):
@@ -215,11 +194,11 @@ def best_tau(rows, accept):
     return tau
 
 
-def crossfit(rows, group, seed, take, strengths):
+def crossfit(rows, strengths):
     """A held-out AoA vote uses the candidate margin and an out-of-fold threshold."""
     push, tuned = [0] * len(rows), [0] * len(rows)
-    for fit, test in folds(rows, group, seed):
-        tau = best_tau([rows[i] for i in fit], take)
+    for fit, test in folds(rows):
+        tau = best_tau([rows[i] for i in fit])
         if len(strengths) > 1:
             chosen = max(
                 strengths + ["lqcd"], key=lambda name: sum(rows[i][name] for i in fit)
@@ -231,18 +210,14 @@ def crossfit(rows, group, seed, take, strengths):
     return push, tuned
 
 
-def evaluate_setting(k, rows, group="qid", scoring="paper", seed=7):
+def evaluate_setting(k, rows):
     c = SETTINGS[k]
-    # Keep the identical seeded permutation when the two partitions coincide.
-    # This isolates the effect of blocking repeated images.
-    if group == "image" and c["images"] == c["questions"]:
-        group = "qid"
-    take = "helpful" if scoring == "paper" else "em_hint"
+    # The paper scores acceptance by the original polarity of each hint.
     pol = {
         name: [bool(r[col]) for r in rows]
         for name, col in [
             ("no-op", "noop"),
-            ("accept", take),
+            ("accept", "helpful"),
             ("remove", "neutral"),
             ("counter", "counter"),
             ("bal", "balanced"),
@@ -252,23 +227,24 @@ def evaluate_setting(k, rows, group="qid", scoring="paper", seed=7):
         if col not in ("vcd", "lqcd") or c[col]
     }
     strengths = ["a" + a for a in c["strengths"]]
-    push, tuned = crossfit(rows, group, seed, take, strengths)
+    push, tuned = crossfit(rows, strengths)
     if len(strengths) > 1:
-        pol["lqcd_tuned"] = [v > SEEDS / 2 for v in tuned]
+        pol["lqcd_tuned"] = [v > SPLITS / 2 for v in tuned]
     elif strengths:
         pol["lqcd_static"] = [r[strengths[0]] for r in rows]
     pol["aoa"] = [
-        bool(r["neutral"] if v > SEEDS / 2 else r[take]) for r, v in zip(rows, push)
+        bool(r["neutral"] if v > SPLITS / 2 else r["helpful"])
+        for r, v in zip(rows, push)
     ]
-    pol["oracle_aoa"] = [bool(r[take] or r["neutral"]) for r in rows]
+    pol["oracle_aoa"] = [bool(r["helpful"] or r["neutral"]) for r in rows]
     rates = {p: mean(vals) for p, vals in pol.items()}
     best = max((name for name in FIXED if name in pol), key=rates.get)
-    groups = [r["image" if group == "image" else "cluster"] for r in rows]
+    groups = [r["cluster"] for r in rows]
     return {
         "n": len(rows),
         "rates": rates,
         "best": best,
-        "pushed": sum(x > SEEDS / 2 for x in push),
+        "pushed": sum(x > SPLITS / 2 for x in push),
         "mcnemar": mcnemar(pol["aoa"], pol[best]),
         "bootstrap": cluster_bootstrap(groups, pol["aoa"], pol[best]),
     }
@@ -339,6 +315,7 @@ def corrected_counts(pw, alpha=0.05):
 def table(results):
     names = [k for k in SETTINGS if k in results]
     if len(names) == 17:
+        # Table 2b lists VQAv2 human hints before GQA LLaVA hints.
         names[13], names[14] = names[14], names[13]
 
     def cell(k, name):
@@ -380,37 +357,22 @@ def summary(results):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--group", choices=["qid", "image"], default="qid")
-    ap.add_argument("--scoring", choices=["paper", "em"], default="paper")
-    ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--fresh", choices=list(SETTINGS) + ["all"])
-    ap.add_argument("--independent", action="store_true")
+    ap.add_argument(
+        "--fresh", choices=list(SETTINGS) + ["all"],
+        help="Read completed inference outputs from runs/ instead of bundled scores.",
+    )
     args = ap.parse_args()
-    if args.independent and args.fresh not in ("vqav2", "textvqa", "okvqa"):
-        ap.error("Specify --fresh for one eligible independent-pool run")
-    mode = "independent" if args.independent else "standard"
+    dest = Path("results")
     if args.fresh:
         names = list(SETTINGS) if args.fresh == "all" else [args.fresh]
-        for key in names:
-            check(
-                (ROOT / "runs" / mode / (key + ".json")).is_file(),
-                key + ": missing completed-run metadata",
-            )
-        groups = {
-            k: load(ROOT / "runs" / mode / (k + ".csv"), k, args.independent)[k]
-            for k in names
-        }
+        groups = {k: load(RUNS / (k + ".csv"), k)[k] for k in names}
+        dest = dest / "fresh" / args.fresh
     else:
         groups = load()
-    results = {
-        k: evaluate_setting(k, v, args.group, args.scoring, args.seed)
-        for k, v in groups.items()
-    }
+    results = {k: evaluate_setting(k, v) for k, v in groups.items()}
     stats = summary(results)
-    label = f"{args.fresh or 'archive'}-{mode}-{args.group}-{args.scoring}-{args.seed}"
-    dest = ROOT / "results" / label
     dest.mkdir(parents=True, exist_ok=True)
-    with (dest / "table.csv").open("w", newline="", encoding="utf8") as f:
+    with (dest / "table2.csv").open("w", newline="", encoding="utf8") as f:
         csv.writer(f).writerows(table(results))
     (dest / "metrics.json").write_text(
         json.dumps(
@@ -421,9 +383,14 @@ def main():
         + "\n",
         encoding="utf8",
     )
-    print(label, len(groups), "settings")
-    print(json.dumps(stats, indent=2))
-    print("Results:", dest.relative_to(ROOT))
+    print(f"{len(groups)} settings, {sum(map(len, groups.values())):,} queries")
+    print(f"AoA {stats['mean_aoa']:.1%} | Best fixed {stats['mean_best']:.1%}")
+    print(
+        f"{stats['above']} wins, {stats['sig_above']} significant "
+        f"({stats['corrected']['holm']['sig_above']} after Holm), "
+        f"{stats['sig_below']} significant losses"
+    )
+    print(f"Results: {dest / 'table2.csv'} and {dest / 'metrics.json'}")
 
 
 if __name__ == "__main__":

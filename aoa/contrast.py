@@ -115,7 +115,7 @@ def add_diffusion_noise(
     generator: torch.Generator | None = None,
 ) -> torch.Tensor:
     """VCD's forward-diffusion noising of the (preprocessed) image tensor."""
-    # Sigmoid schedule in DAMO-NLP-SG/VCD, see DATA.md. Work on CPU in FP32.
+    # Sigmoid schedule in DAMO-NLP-SG/VCD, see data/README.md. Work on CPU in FP32.
     grid = torch.linspace(-6., 6., num_steps, dtype=torch.float32, device="cpu")
     betas = torch.sigmoid(grid) * (0.005 - 0.00001) + 0.00001
     acp = torch.cumprod(1.0 - betas, dim=0)

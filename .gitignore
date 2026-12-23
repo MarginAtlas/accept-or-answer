@@ -1,6 +1,9 @@
 __pycache__/
 *.py[cod]
 .venv/
+*.egg-info/
+dist/
+build/
 .env*
 private/
 runs/
@@ -9,6 +12,8 @@ results/
 *.partial
 *.pt
 *.safetensors
+*.bin
+*.pth
 .cache/
 .ruff_cache/
 .pytest_cache/
