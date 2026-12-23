@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Please cite the ICLR 2027 paper if you use Accept-or-Answer."
+title: "Accept-or-Answer"
+type: software
+authors:
+  - family-names: Zhang
+    given-names: Hongze
+    affiliation: Shanghai University of Engineering Science
+  - family-names: Tan
+    given-names: Xiaoyu
+    affiliation: National University of Singapore
+  - family-names: Qiu
+    given-names: Xihe
+    affiliation: Shanghai University of Engineering Science
+preferred-citation:
+  type: conference-paper
+  title: "Take the Hint or Push Back? Deciding When a Vision-Language Model Should Accept the User's Answer"
+  authors:
+    - family-names: Zhang
+      given-names: Hongze
+    - family-names: Tan
+      given-names: Xiaoyu
+    - family-names: Qiu
+      given-names: Xihe
+  conference:
+    name: International Conference on Learning Representations
+  year: 2027
+  url: "https://openreview.net/forum?id=pwW2Wdfbsl"

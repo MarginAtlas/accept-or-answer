@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+private/
+runs/
+results/
+*.log
+*.partial
+*.pt
+*.safetensors
+.cache/
+.ruff_cache/
+.pytest_cache/
+.DS_Store
+Thumbs.db
