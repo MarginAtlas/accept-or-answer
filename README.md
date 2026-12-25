@@ -9,13 +9,15 @@
   <a href="https://openreview.net/forum?id=pwW2Wdfbsl"><strong>ICLR 2027 · OpenReview</strong></a>
 </p>
 
-![Take the Hint or Push Back? The logit for “gray” trails “blue” by 17.1, so AoA rejects the hint and answers “blue” from the same cache.](assets/teaser.png)
+![The user suggests gray. AoA scores the suggestion on the neutral question, rejects it and answers blue from the same cache.](assets/teaser.png)
 
 **When should a vision-language model trust a user’s hint?** In one pass over the image and the neutral question, AoA compares the hint’s first-token logit with the top logit. It accepts the hint if the margin reaches a calibrated threshold. Otherwise, it decodes an answer from the same cache.
 
 ## Main results
 
-With a threshold calibrated for each setting, AoA averaged **72.2%** accuracy versus **70.2%** for the best fixed policy chosen per setting after evaluation. A bootstrap that refits thresholds and comparators gives a [95% interval](aoa/data/README.md#evaluation) of 0.85–2.39 points for the gain. AoA led in [14 of 17 settings](assets/results.png). All six nominally significant gains came from constructed hints, and four survived Holm correction. The gain on natural hints was inconclusive (*p* = 0.42). Without labels from the target setting, the average gain disappeared.
+With a threshold calibrated for each setting, AoA averaged **72.2%** accuracy versus **70.2%** for the best fixed policy chosen per setting after evaluation. A bootstrap that refits thresholds and comparators gives a [95% interval](aoa/data/README.md#evaluation) of 0.85–2.39 points for the gain. AoA led in 14 of 17 settings. All six nominally significant gains came from constructed hints, and four survived Holm correction. The gain on natural hints was inconclusive (*p* = 0.42). Without labels from the target setting, the average gain disappeared.
+
+![Examples of helpful and misleading hints, the cost of rejecting them, and accuracy gains over the best fixed comparator across 17 settings. The intervals hold predictions fixed.](assets/results.png)
 
 ## Reproduce Table 2
 
