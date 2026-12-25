@@ -84,12 +84,18 @@ def tokens(tokenizer, candidate):
 
 
 @torch.inference_mode()
-def decide(model, inputs, image, question, candidate, threshold, max_tokens=16):
-    """Return answer, margin and decision. Never pass labels or hint polarity."""
+def decide(
+    model, inputs, image, question, candidate, threshold, max_tokens=16, scored=None
+):
+    """Return answer, margin and decision. Never pass labels or hint polarity.
+
+    An accepted candidate is returned verbatim. Pass scored (see prepare.scored) when
+    the text to score differs from the text to return.
+    """
     check(not math.isnan(threshold) and max_tokens >= 1, "Invalid threshold or length")
     tok = inputs.processor.tokenizer
     packed = inputs.prepare_inputs(image, question + SUFFIX)
-    ids = tokens(tok, candidate)
+    ids = tokens(tok, candidate if scored is None else scored)
     out = model(**packed, use_cache=True, return_dict=True)
     logits = out.logits[0, -1].float()
     margin = round(float(logits[ids].max() - logits.max()), 5)

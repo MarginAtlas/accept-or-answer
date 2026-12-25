@@ -13,6 +13,7 @@ inference = [
     "transformers==5.8.1",
     "datasets==4.8.5",
     "Pillow==12.2.0",
+    "jpeglib==1.0.2",
     "qwen-vl-utils==0.0.14",
     "huggingface-hub==1.15.0",
 ]
@@ -29,4 +30,4 @@ build-backend = "setuptools.build_meta"
 packages = ["aoa"]
 
 [tool.setuptools.package-data]
-aoa = ["data/scores.csv", "data/settings.json", "data/gqa_selection.json", "data/llava_candidates.json", "data/README.md"]
+aoa = ["data/scores.csv", "data/settings.json", "data/gqa_selection.json", "data/llava_candidates.json", "data/png_checksums.json", "data/README.md"]

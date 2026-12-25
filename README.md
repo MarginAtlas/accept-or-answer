@@ -15,7 +15,7 @@
 
 ## Main results
 
-With a threshold calibrated for each setting, AoA averaged **72.2%** accuracy versus **70.2%** for the best fixed policy chosen per setting after evaluation. AoA led in [14 of 17 settings](assets/results.png). All six significant gains came from constructed hints, and four survived Holm correction. The gain on natural hints was inconclusive (*p* = 0.42).
+With a threshold calibrated for each setting, AoA averaged **72.2%** accuracy versus **70.2%** for the best fixed policy chosen per setting after evaluation. A bootstrap that refits thresholds and comparators gives a [95% interval](aoa/data/README.md#evaluation) of 0.85–2.39 points for the gain. AoA led in [14 of 17 settings](assets/results.png). All six nominally significant gains came from constructed hints, and four survived Holm correction. The gain on natural hints was inconclusive (*p* = 0.42). Without labels from the target setting, the average gain disappeared.
 
 ## Reproduce Table 2
 

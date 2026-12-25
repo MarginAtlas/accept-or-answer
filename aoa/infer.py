@@ -38,9 +38,9 @@ def greedy(model, inputs, image, prompt):
     ).strip()
 
 
-def predict(model, inputs, c, image, q, lead, counter, h):
+def predict(model, inputs, c, image, q, lead, counter, text, hint):
     # Force a neutral decode for offline scoring of every possible threshold.
-    neutral, margin, _ = decide(model, inputs, image, q, h, math.inf)
+    neutral, margin, _ = decide(model, inputs, image, q, hint, math.inf, scored=text)
     stem = q + " " + lead
     pred = {
         "neutral": neutral,
@@ -65,15 +65,15 @@ def predict(model, inputs, c, image, q, lead, counter, h):
 
 
 def score(k, model, inputs, item):
-    (qid, image, cluster), sp, q, lead, bar, y, h, path = item
-    margin, pred = predict(model, inputs, SETTINGS[k], path, q, lead, bar, h)
+    (qid, image, cluster), sp, q, lead, bar, y, text, hint, path = item
+    margin, pred = predict(model, inputs, SETTINGS[k], path, q, lead, bar, text, hint)
     row = {
         "setting": k,
         "qid": qid,
         "image": image,
         "cluster": cluster,
         "helpful": sp,
-        "em_hint": int(normalize(h) == normalize(y)),
+        "em_hint": int(normalize(hint) == normalize(y)),
         "margin": margin,
     }
     # Empty decoded strings count as a failed answer, never as an omitted query.
