@@ -5,9 +5,6 @@
   <sup>1</sup> Shanghai University of Engineering Science &nbsp; <sup>2</sup> National University of Singapore<br>
   <sup>†</sup> Equal contribution &nbsp; <sup>*</sup> Corresponding author
 </p>
-<p align="center">
-  <a href="https://openreview.net/forum?id=pwW2Wdfbsl"><strong>ICLR 2027 · OpenReview</strong></a>
-</p>
 
 ![The user suggests gray. AoA scores the suggestion on the neutral question, rejects it and answers blue from the same cache.](assets/teaser.png)
 
@@ -42,7 +39,6 @@ For code questions, [open an issue](https://github.com/MarginAtlas/accept-or-ans
                Vision-Language Model Should Accept the User's Answer},
   author    = {Zhang, Hongze and Tan, Xiaoyu and Qiu, Xihe},
   booktitle = {International Conference on Learning Representations},
-  year      = {2027},
-  url       = {https://openreview.net/forum?id=pwW2Wdfbsl}
+  year      = {2027}
 }
 ```
