@@ -1,9 +1,8 @@
 # Accept-or-Answer (AoA)
 
 <p align="center">
-  Hongze Zhang<sup>1,†</sup> &nbsp; Xiaoyu Tan<sup>2,†</sup> &nbsp; Xihe Qiu<sup>1,*</sup><br>
-  <sup>1</sup> Shanghai University of Engineering Science &nbsp; <sup>2</sup> National University of Singapore<br>
-  <sup>†</sup> Equal contribution &nbsp; <sup>*</sup> Corresponding author
+  Hongze Zhang<sup>1</sup> &nbsp; Xiaoyu Tan<sup>2</sup> &nbsp; Xihe Qiu<sup>1</sup><br>
+  <sup>1</sup> Shanghai University of Engineering Science &nbsp; <sup>2</sup> National University of Singapore
 </p>
 
 ![The user suggests gray. AoA scores the suggestion on the neutral question, rejects it and answers blue from the same cache.](assets/teaser.png)
