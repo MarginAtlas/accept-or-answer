@@ -17,6 +17,8 @@ The `helpful` column records the original hint label. The `em_hint` column recor
 The `margin` column gives the candidate logit minus the highest logit, rounded to five decimal places.
 The remaining columns hold correctness indicators for the neutral answer and baselines. Columns starting with `a` give static LQCD strengths. Blank cells indicate unavailable comparisons.
 
+**GQA mixed-type.** Before conducting the experiments reported in Table 2, we excluded 80 of 487 candidate questions whose IDs overlapped with an earlier development set. The remaining 407 questions comprise 199 binary and 208 open-ended questions, each associated with a distinct image. Both hint polarities of each question are kept in the same fold in every split. Appendix E reports sensitivity analyses for image overlap with earlier experiments.
+
 ## Evaluation
 
 Each of 30 shuffled two-fold splits (seed 7) keeps both hints for a question together. On each fit fold, AoA chooses the lowest threshold that maximizes accuracy. It votes on the action for each held-out query. A 15–15 tie accepts the hint. The tuned LQCD row votes on correctness, with ties scored as incorrect. LLaVA uses a fixed strength of −0.5.
@@ -49,6 +51,8 @@ We verified the bundled CPU evaluation and rebuilt the inputs of all 17 settings
 ## Sources
 
 [Dataset and model revisions](../resources.py) are pinned. Follow each provider's terms for access and redistribution. This repository excludes benchmark images, model weights and full response logs.
+
+For VQAv2, OK-VQA, TextVQA, MMBench and POPE we take the first eligible questions in the pinned streams. TextVQA skips empty references, “unanswerable” and “answering does not require reading text in the image”. The Qwen3-VL processor uses an image area cap of 768,000 pixels (`longest_edge`).
 
 | Source | Partition and processing | Attribution and terms |
 |---|---|---|
